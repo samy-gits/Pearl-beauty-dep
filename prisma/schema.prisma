@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+
+  @@map("admin_users")
+}
+
+model Appointment {
+  id               String            @id @default(uuid())
+  referenceCode    String            @unique @db.VarChar(20)
+  customerName     String            @db.VarChar(120)
+  phone            String            @db.VarChar(20)
+  email            String?           @db.VarChar(255)
+  selectedService  String            @db.VarChar(120)
+  appointmentDate  DateTime          @db.Date
+  appointmentTime  String            @db.VarChar(20)
+  scheduledAt      DateTime
+  message          String?           @db.Text
+  status           AppointmentStatus @default(PENDING)
+  adminNotes       String?           @db.Text
+  deletedAt        DateTime?
+  cancelledAt      DateTime?
+  completedAt      DateTime?
+  whatsappSentAt    DateTime?
+  confirmationSentAt DateTime?
+  reminderSentAt    DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status])
+  @@index([appointmentDate])
+  @@index([appointmentTime])
+  @@index([phone])
+  @@index([email])
+  @@index([selectedService])
+  @@index([scheduledAt])
+  @@index([deletedAt])
+  @@map("appointments")
+}
